@@ -1,23 +1,23 @@
 import { render, screen, fireEvent } from "@testing-library/react";
 import NovaTarefa from "@/components/NovaTarefa";
-import { Tarefa } from "@/data/tarefas";
 
 describe("Componente NovaTarefa", () => {
-  const tarefasMock: Tarefa[] = [
-    { id: 1, titulo: "Tarefa inicial 1" },
-    { id: 2, titulo: "Tarefa inicial 2" },
-  ];
+  it("renderiza input e botão", () => {
+    render(<NovaTarefa onAdicionar={jest.fn()} />);
 
-  it("renderiza as tarefas iniciais", () => {
-    render(<NovaTarefa tarefasIniciais={tarefasMock} />);
+    expect(
+      screen.getByPlaceholderText("Nova tarefa")
+    ).toBeInTheDocument();
 
-    expect(screen.getByText("Tarefa inicial 1")).toBeInTheDocument();
-    expect(screen.getByText("Tarefa inicial 2")).toBeInTheDocument();
-    expect(screen.getByText("Total: 2")).toBeInTheDocument();
+    expect(
+      screen.getByText("Adicionar")
+    ).toBeInTheDocument();
   });
 
-  it("adiciona uma nova tarefa ao clicar no botão", () => {
-    render(<NovaTarefa tarefasIniciais={[]} />);
+  it("chama onAdicionar com o texto digitado", () => {
+    const mockAdicionar = jest.fn();
+
+    render(<NovaTarefa onAdicionar={mockAdicionar} />);
 
     const input = screen.getByPlaceholderText("Nova tarefa");
     const botao = screen.getByText("Adicionar");
@@ -28,31 +28,36 @@ describe("Componente NovaTarefa", () => {
 
     fireEvent.click(botao);
 
-    expect(screen.getByText("Nova tarefa de teste")).toBeInTheDocument();
-    expect(screen.getByText("Total: 1")).toBeInTheDocument();
+    expect(mockAdicionar).toHaveBeenCalledTimes(1);
+    expect(mockAdicionar).toHaveBeenCalledWith("Nova tarefa de teste");
   });
 
-  it("não adiciona tarefa vazia", () => {
-    render(<NovaTarefa tarefasIniciais={[]} />);
+  it("não chama onAdicionar se o input estiver vazio", () => {
+    const mockAdicionar = jest.fn();
+
+    render(<NovaTarefa onAdicionar={mockAdicionar} />);
 
     const botao = screen.getByText("Adicionar");
-
     fireEvent.click(botao);
 
-    expect(screen.getByText("Total: 0")).toBeInTheDocument();
+    expect(mockAdicionar).not.toHaveBeenCalled();
   });
 
-  it("remove uma tarefa ao clicar no botão de remover", () => {
-    render(<NovaTarefa tarefasIniciais={tarefasMock} />);
+  it("limpa o input após adicionar a tarefa", () => {
+    const mockAdicionar = jest.fn();
 
-    const botoesRemover = screen.getAllByText("✕");
+    render(<NovaTarefa onAdicionar={mockAdicionar} />);
 
-    fireEvent.click(botoesRemover[0]);
+    const input = screen.getByPlaceholderText(
+      "Nova tarefa"
+    ) as HTMLInputElement;
 
-    expect(
-      screen.queryByText("Tarefa inicial 1")
-    ).not.toBeInTheDocument();
+    fireEvent.change(input, {
+      target: { value: "Outra tarefa" },
+    });
 
-    expect(screen.getByText("Total: 1")).toBeInTheDocument();
+    fireEvent.click(screen.getByText("Adicionar"));
+
+    expect(input.value).toBe("");
   });
 });

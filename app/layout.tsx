@@ -1,15 +1,9 @@
-import type { Metadata } from "next";
-import "./globals.css"
-
-export const metadata = {
-  title: "Lista de Tarefas",
-  description: "To-do app em Next.js",
-};
+import type { ReactNode } from "react";
 
 export default function RootLayout({
   children,
 }: {
-  children: React.ReactNode;
+  children: ReactNode;
 }) {
   return (
     <html lang="pt-BR">
