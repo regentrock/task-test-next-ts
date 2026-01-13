@@ -9,6 +9,7 @@ describe("Página principal", () => {
     expect(screen.getByText("Lista de Tarefas")).toBeInTheDocument();
     expect(screen.getByText("Estudar Next.js")).toBeInTheDocument();
     expect(screen.getByText("Aprender Testes Unitários")).toBeInTheDocument();
-    expect(screen.getByText(/Total:/)).toBeInTheDocument();
+    expect(screen.getByText(/Total de tarefas:/)).toBeInTheDocument();
+
   });
 });
